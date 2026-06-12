@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from forexbot.backtest import Backtester
 from forexbot.data import load_csv, synthetic_candles
 from forexbot.metrics import compute_metrics, format_metrics
+from forexbot.report import save_report
 from forexbot.strategies import STRATEGIES
 from forexbot.validation import walk_forward
 
@@ -40,6 +41,8 @@ def main() -> None:
     parser.add_argument("--risk", type=float, default=0.01,
                         help="fraction of equity risked per trade")
     parser.add_argument("--spread", type=float, default=0.0001)
+    parser.add_argument("--report", metavar="PATH",
+                        help="write a self-contained HTML report (open it in a browser)")
     parser.add_argument("--walk-forward", action="store_true",
                         help="run walk-forward optimization instead of a single backtest")
     parser.add_argument("--train", type=int, default=2000, help="walk-forward train window")
@@ -70,8 +73,13 @@ def main() -> None:
             print(f"  {key}: {value:.4f}" if isinstance(value, float) else f"  {key}: {value}")
     else:
         engine = Backtester(STRATEGIES[args.strategy](), **engine_kwargs)
-        metrics = compute_metrics(engine.run(candles))
+        result = engine.run(candles)
+        metrics = compute_metrics(result)
         print(format_metrics(metrics))
+        if args.report:
+            save_report(args.report, result, metrics,
+                        title=f"Backtest: {args.strategy}", subtitle=source)
+            print(f"\nHTML report written to {args.report}")
         print("\nNote: a single in-sample backtest proves nothing on its own —"
               "\nrerun with --walk-forward before trusting any result.")
 

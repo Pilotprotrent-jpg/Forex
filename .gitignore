@@ -6,4 +6,5 @@ venv/
 data/
 !data/.gitkeep
 results/
+*.html
 .DS_Store
