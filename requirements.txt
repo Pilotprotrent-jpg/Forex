@@ -1,0 +1,5 @@
+# No runtime dependencies — forexbot runs on the Python 3.10+ standard library.
+# Optional extras for future work (data download, plotting, ML research):
+# pandas
+# matplotlib
+# scikit-learn
