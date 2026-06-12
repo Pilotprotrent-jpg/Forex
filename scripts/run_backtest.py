@@ -18,6 +18,8 @@ from forexbot.backtest import Backtester
 from forexbot.data import load_csv, synthetic_candles
 from forexbot.metrics import compute_metrics, format_metrics
 from forexbot.report import save_report
+from forexbot.store import (record_from_backtest, record_from_walk_forward,
+                            save_run)
 from forexbot.strategies import STRATEGIES
 from forexbot.validation import walk_forward
 
@@ -41,6 +43,9 @@ def main() -> None:
     parser.add_argument("--risk", type=float, default=0.01,
                         help="fraction of equity risked per trade")
     parser.add_argument("--spread", type=float, default=0.0001)
+    parser.add_argument("--no-save", action="store_true",
+                        help="don't record this run for the dashboard")
+    parser.add_argument("--results-dir", default="results")
     parser.add_argument("--report", metavar="PATH",
                         help="write a self-contained HTML report (open it in a browser)")
     parser.add_argument("--walk-forward", action="store_true",
@@ -71,6 +76,11 @@ def main() -> None:
         print("\nOut-of-sample summary (the numbers that matter):")
         for key, value in result.summary().items():
             print(f"  {key}: {value:.4f}" if isinstance(value, float) else f"  {key}: {value}")
+        if not args.no_save:
+            path = save_run(record_from_walk_forward(
+                args.strategy, WF_GRIDS[args.strategy], source, result,
+                initial_equity=args.equity), args.results_dir)
+            print(f"\nRun recorded for the dashboard: {path}")
     else:
         engine = Backtester(STRATEGIES[args.strategy](), **engine_kwargs)
         result = engine.run(candles)
@@ -80,6 +90,10 @@ def main() -> None:
             save_report(args.report, result, metrics,
                         title=f"Backtest: {args.strategy}", subtitle=source)
             print(f"\nHTML report written to {args.report}")
+        if not args.no_save:
+            path = save_run(record_from_backtest(
+                args.strategy, {}, source, result, metrics), args.results_dir)
+            print(f"Run recorded for the dashboard: {path}")
         print("\nNote: a single in-sample backtest proves nothing on its own —"
               "\nrerun with --walk-forward before trusting any result.")
 

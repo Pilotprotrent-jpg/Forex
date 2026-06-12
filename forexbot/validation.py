@@ -33,6 +33,7 @@ class Fold:
     train_metrics: dict
     test_metrics: dict
     test_trades: list[Trade] = field(repr=False, default_factory=list)
+    test_curve: list = field(repr=False, default_factory=list)
 
 
 @dataclass
@@ -121,6 +122,7 @@ def walk_forward(
             train_metrics=best_metrics,
             test_metrics=test_metrics,
             test_trades=test_result.trades,
+            test_curve=test_result.equity_curve,
         ))
         start += step
 

@@ -31,6 +31,9 @@ real money.
 # Single backtest on synthetic data (demo)
 python scripts/run_backtest.py --strategy ma_crossover --synthetic 5000
 
+# Open the research dashboard in your browser (every run above is recorded)
+python scripts/dashboard.py        # then visit http://127.0.0.1:8000
+
 # Generate a visual HTML report (open the file in any browser)
 python scripts/run_backtest.py --strategy ma_crossover --synthetic 5000 --report report.html
 
@@ -58,6 +61,8 @@ HistData.com (M1 bars), or your broker's practice API (e.g. OANDA v20).
 | `forexbot/metrics.py` | Sharpe, Sortino, max drawdown, win rate, profit factor, expectancy, CAGR |
 | `forexbot/validation.py` | Walk-forward optimization with out-of-sample reporting |
 | `forexbot/report.py` | Self-contained HTML reports: equity curve, drawdown, metric cards, trade log |
+| `forexbot/store.py` | JSON research log: every backtest/walk-forward run saved under `results/` |
+| `forexbot/dashboard.py` | Local web dashboard (`scripts/dashboard.py`): browse runs, view details, overlay equity curves to compare strategies |
 | `forexbot/paper.py` | Paper-trading loop + `Broker` interface for wiring a practice account |
 
 ### Anti-lookahead guarantees

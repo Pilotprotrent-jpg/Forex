@@ -13,6 +13,40 @@ from .backtest import BacktestResult
 
 MAX_TRADE_ROWS = 100
 
+BASE_CSS = """
+  :root { color-scheme: light; }
+  body { font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif;
+         margin: 0; background: #f5f6f8; color: #1f2430; }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  h2 { margin: 34px 0 12px; font-size: 18px; }
+  .muted { color: #6b7280; font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+           gap: 12px; margin-top: 20px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+          padding: 14px 16px; }
+  .card .value { font-size: 22px; font-weight: 650; }
+  .card .label { color: #6b7280; font-size: 12px; margin-top: 2px;
+                 text-transform: uppercase; letter-spacing: .04em; }
+  .good { color: #047857; }
+  .bad { color: #b91c1c; }
+  .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+           padding: 16px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg .grid { stroke: #e5e7eb; stroke-width: 1; }
+  svg .axis { font-size: 11px; fill: #6b7280; }
+  table { width: 100%; border-collapse: collapse; background: #fff;
+          border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden;
+          font-size: 13px; }
+  th, td { padding: 8px 12px; text-align: left;
+           border-bottom: 1px solid #f0f1f3; }
+  th { background: #fafbfc; color: #6b7280; font-size: 12px;
+       text-transform: uppercase; letter-spacing: .04em; }
+  .disclaimer { margin-top: 36px; padding: 14px 16px; background: #fff7ed;
+                border: 1px solid #fed7aa; border-radius: 10px; font-size: 13px;
+                color: #7c2d12; }
+"""
+
 
 def _scale(points: list[float], lo: float, hi: float, size: float,
            invert: bool = False) -> list[float]:
@@ -120,39 +154,7 @@ def render_report(result: BacktestResult, metrics: dict, title: str,
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-<style>
-  :root {{ color-scheme: light; }}
-  body {{ font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif;
-         margin: 0; background: #f5f6f8; color: #1f2430; }}
-  .wrap {{ max-width: 940px; margin: 0 auto; padding: 28px 20px 60px; }}
-  h1 {{ margin: 0 0 4px; font-size: 26px; }}
-  h2 {{ margin: 34px 0 12px; font-size: 18px; }}
-  .muted {{ color: #6b7280; font-size: 13px; }}
-  .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-           gap: 12px; margin-top: 20px; }}
-  .card {{ background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
-          padding: 14px 16px; }}
-  .card .value {{ font-size: 22px; font-weight: 650; }}
-  .card .label {{ color: #6b7280; font-size: 12px; margin-top: 2px;
-                 text-transform: uppercase; letter-spacing: .04em; }}
-  .good {{ color: #047857; }}
-  .bad {{ color: #b91c1c; }}
-  .panel {{ background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
-           padding: 16px; }}
-  svg {{ width: 100%; height: auto; display: block; }}
-  svg .grid {{ stroke: #e5e7eb; stroke-width: 1; }}
-  svg .axis {{ font-size: 11px; fill: #6b7280; }}
-  table {{ width: 100%; border-collapse: collapse; background: #fff;
-          border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden;
-          font-size: 13px; }}
-  th, td {{ padding: 8px 12px; text-align: left;
-           border-bottom: 1px solid #f0f1f3; }}
-  th {{ background: #fafbfc; color: #6b7280; font-size: 12px;
-       text-transform: uppercase; letter-spacing: .04em; }}
-  .disclaimer {{ margin-top: 36px; padding: 14px 16px; background: #fff7ed;
-                border: 1px solid #fed7aa; border-radius: 10px; font-size: 13px;
-                color: #7c2d12; }}
-</style></head>
+<style>{BASE_CSS}</style></head>
 <body><div class="wrap">
   <h1>{html.escape(title)}</h1>
   <p class="muted">{html.escape(subtitle)} &middot; generated {generated}</p>
