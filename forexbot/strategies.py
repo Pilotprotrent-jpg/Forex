@@ -5,16 +5,17 @@ returns a ``Signal`` (or ``None`` to do nothing). Signals are executed by the
 backtester at the *next* candle's open, so strategies can never act on
 information from the future.
 
-The three reference strategies cover the classic style spectrum:
-trend-following (MACrossover), mean reversion (RSIReversion), and breakout
-(DonchianBreakout). They are starting points for research, not finished edges.
+The reference strategies cover the classic style spectrum: trend-following
+(MACrossover), mean reversion (RSIReversion), breakout (DonchianBreakout), and
+supply/demand zone retests (SupplyDemandZones). They are starting points for
+research, not finished edges.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from .data import Candle
-from .indicators import ATR, RSI, SMA, Donchian
+from .indicators import ATR, RSI, SMA, Donchian, Zone, ZoneTracker
 
 
 @dataclass(frozen=True)
@@ -133,8 +134,77 @@ class DonchianBreakout(Strategy):
         return None
 
 
+class SupplyDemandZones(Strategy):
+    """Buy the first return to a demand zone, sell the first return to supply.
+
+    Supply/demand trading usually arrives wrapped in stories about
+    institutional orders. The mechanical version is testable: find the quiet
+    base a large impulse candle left behind (see ``ZoneTracker``), and bet that
+    the first time price comes back to that band it turns. Only the *first*
+    retest is taken — a zone that has already been worked through has, by this
+    logic, had its unfilled orders absorbed.
+
+    Risk is defined by the zone itself: the stop sits ``stop_buffer_atr`` ATRs
+    beyond the far edge, and the target is ``reward_risk`` times that distance,
+    so the trade either resolves at the stop or the take-profit. Retests that
+    would need a stop wider than ``max_stop_atr`` ATRs are skipped rather than
+    sized down, because a zone that far away is not the one price reacted to.
+    """
+
+    name = "supply_demand"
+
+    def __init__(self, max_base: int = 3, impulse_atr: float = 1.5,
+                 base_atr: float = 0.8, atr_period: int = 14,
+                 max_zones: int = 8, max_age: int = 500,
+                 stop_buffer_atr: float = 0.25, reward_risk: float = 2.0,
+                 max_stop_atr: float = 4.0):
+        if reward_risk <= 0:
+            raise ValueError("reward_risk must be > 0")
+        self._tracker = ZoneTracker(max_base=max_base, impulse_atr=impulse_atr,
+                                    base_atr=base_atr, atr_period=atr_period,
+                                    max_zones=max_zones, max_age=max_age)
+        self._atr = ATR(atr_period)
+        self._stop_buffer_atr = stop_buffer_atr
+        self._reward_risk = reward_risk
+        self._max_stop_atr = max_stop_atr
+
+    @staticmethod
+    def _traded_into(zone: Zone, candle: Candle) -> bool:
+        """True when this candle reached into the zone without closing through it."""
+        if zone.kind == "demand":
+            return candle.low <= zone.high and candle.close >= zone.low
+        return candle.high >= zone.low and candle.close <= zone.high
+
+    def on_candle(self, candle: Candle, position: int) -> Signal | None:
+        atr = self._atr.update(candle)
+        zones = self._tracker.update(candle)
+        if atr is None or atr <= 0:
+            return None
+
+        touched = [z for z in zones if self._traded_into(z, candle)]
+        fresh = [z for z in touched if z.touches == 0]
+        for zone in touched:
+            zone.touches += 1
+        if position != 0 or not fresh:
+            return None
+
+        zone = fresh[-1]  # the newest zone price is in
+        buffer = self._stop_buffer_atr * atr
+        if zone.kind == "demand":
+            direction, stop_price = 1, zone.low - buffer
+            stop_distance = candle.close - stop_price
+        else:
+            direction, stop_price = -1, zone.high + buffer
+            stop_distance = stop_price - candle.close
+        if stop_distance <= 0 or stop_distance > self._max_stop_atr * atr:
+            return None
+        return Signal(direction, stop_distance,
+                      stop_distance * self._reward_risk)
+
+
 STRATEGIES: dict[str, type[Strategy]] = {
     MACrossover.name: MACrossover,
     RSIReversion.name: RSIReversion,
     DonchianBreakout.name: DonchianBreakout,
+    SupplyDemandZones.name: SupplyDemandZones,
 }

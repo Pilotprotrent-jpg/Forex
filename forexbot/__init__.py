@@ -2,7 +2,8 @@
 
 Core pieces:
 - data:        Candle type, CSV loading, synthetic data generation
-- indicators:  incremental technical indicators (SMA, EMA, RSI, ATR, Donchian)
+- indicators:  incremental technical indicators (SMA, EMA, RSI, ATR, Donchian,
+               supply/demand zone tracking)
 - strategies:  Strategy interface and reference strategies
 - backtest:    event-driven backtester with spread/slippage and risk sizing
 - metrics:     performance statistics (Sharpe, drawdown, win rate, ...)

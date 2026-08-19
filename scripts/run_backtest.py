@@ -28,6 +28,8 @@ WF_GRIDS = {
     "rsi_reversion": {"period": [7, 14], "oversold": [20.0, 30.0],
                       "overbought": [70.0, 80.0]},
     "donchian_breakout": {"period": [20, 55, 100]},
+    "supply_demand": {"impulse_atr": [1.2, 1.5, 2.0],
+                      "reward_risk": [1.5, 2.0, 3.0]},
 }
 
 
